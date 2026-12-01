@@ -171,8 +171,16 @@ function swv_setup() {
         'default-text-color' => 'ffffff',
     ) );
 
+    // Les trois colonnes du pied de page acceptent aussi un menu choisi
+    // directement dans Apparence → Menus → Gérer les emplacements (ou
+    // Personnaliser → Menus), au même endroit que le menu principal :
+    // c'est le chemin le plus simple. Une zone de widgets « Pied de page N »
+    // non vide reste prioritaire sur l'emplacement N (voir footer.php).
     register_nav_menus( array(
         'primary'  => __( 'Menu principal', 'seliweb-view' ),
+        'footer-1' => __( 'Pied de page 1', 'seliweb-view' ),
+        'footer-2' => __( 'Pied de page 2', 'seliweb-view' ),
+        'footer-3' => __( 'Pied de page 3', 'seliweb-view' ),
     ) );
 
     // La barre latérale "swv-sidebar" (widgets à côté des annonces) est
@@ -204,6 +212,60 @@ function swv_footer_widgets() {
     }
 }
 add_action( 'widgets_init', 'swv_footer_widgets' );
+
+// Première activation du thème : WordPress range ses widgets par défaut
+// (Rechercher, Articles récents, Commentaires récents, Archives,
+// Catégories, Méta) dans la première zone qu'il trouve, souvent une colonne
+// du pied de page, où ils n'ont rien à faire sur un site de SEL. On les
+// déplace dans les widgets inactifs (Apparence → Widgets, rien n'est
+// supprimé). Une seule fois par site ; priorité 11 : après le rangement
+// des widgets fait par WordPress au changement de thème (priorité 10).
+function swv_nettoyer_pied_de_page() {
+    if ( get_option( 'swv_pied_de_page_nettoye' ) ) {
+        return;
+    }
+    update_option( 'swv_pied_de_page_nettoye', 1 );
+
+    // État enregistré (et non la copie en mémoire de wp_get_sidebars_widgets()),
+    // pour voir le rangement que WordPress vient de faire.
+    $zones = get_option( 'sidebars_widgets', array() );
+    if ( ! is_array( $zones ) ) {
+        return;
+    }
+    $blocs   = get_option( 'widget_block', array() );
+    $anciens = array( 'search', 'recent-posts', 'recent-comments', 'archives', 'categories', 'meta' );
+    $motifs  = '/<!-- wp:(search|latest-posts|latest-comments|archives|categories)\b/';
+    $inactifs = isset( $zones['wp_inactive_widgets'] ) ? (array) $zones['wp_inactive_widgets'] : array();
+    $change  = false;
+
+    for ( $i = 1; $i <= 3; $i++ ) {
+        $zone = 'swv-footer-' . $i;
+        if ( empty( $zones[ $zone ] ) ) {
+            continue;
+        }
+        $gardes = array();
+        foreach ( (array) $zones[ $zone ] as $id ) {
+            $base = preg_replace( '/-\d+$/', '', (string) $id );
+            $num  = (int) substr( strrchr( (string) $id, '-' ), 1 );
+            $defaut = in_array( $base, $anciens, true )
+                || ( 'block' === $base && isset( $blocs[ $num ]['content'] ) && preg_match( $motifs, (string) $blocs[ $num ]['content'] ) );
+            if ( $defaut ) {
+                $inactifs[] = $id;
+                $change     = true;
+            } else {
+                $gardes[] = $id;
+            }
+        }
+        $zones[ $zone ] = $gardes;
+    }
+    if ( $change ) {
+        $zones['wp_inactive_widgets'] = $inactifs;
+        wp_set_sidebars_widgets( $zones );
+        global $_wp_sidebars_widgets;
+        $_wp_sidebars_widgets = array();
+    }
+}
+add_action( 'after_switch_theme', 'swv_nettoyer_pied_de_page', 11 );
 
 // ================================================================
 // SCRIPTS & STYLES

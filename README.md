@@ -2,7 +2,7 @@
 
 Thème WordPress d'accompagnement pour l'extension [**Seliweb-WP**](https://github.com/leduigou/seliweb) (gestion d'un S.E.L. — Système d'Échange Local).
 
-Seliweb-WP fonctionne avec n'importe quel thème ; Seliweb-view fournit l'habillage graphique d'origine (bandeau, navigation, pied de page en zones de widgets, page FAQ en accordéon).
+Seliweb-WP fonctionne avec n'importe quel thème ; Seliweb-view fournit l'habillage graphique d'origine (bandeau, navigation, pied de page en trois colonnes (menus ou widgets), page FAQ en accordéon).
 
 ## Prérequis
 
@@ -22,6 +22,10 @@ Seliweb-WP fonctionne avec n'importe quel thème ; Seliweb-view fournit l'habill
 Les nouvelles versions sont publiées sur ce dépôt GitHub et détectées automatiquement par WordPress (Apparence → Thèmes), comme pour un thème classique du répertoire officiel.
 
 ## Changelog
+
+### 0.9.4
+- Pied de page : trois emplacements de menu « Pied de page 1, 2, 3 », à choisir dans Apparence → Menus → Gérer les emplacements (ou Personnaliser → Menus), au même endroit que le menu principal. Une zone de widgets « Pied de page N » non vide reste prioritaire sur l'emplacement N.
+- Première activation du thème : les widgets que WordPress range par défaut dans le pied de page (Rechercher, Articles et commentaires récents, Archives, Catégories, Méta) sont déplacés dans les widgets inactifs.
 
 ### 0.9.3
 - Personnalisation → Couleurs : deux nouveaux réglages, « Couleur du bouton Connexion » et « Couleur du texte du bouton Connexion » (texte du bouton + liens Déconnexion/S'inscrire), pour garder le bouton visible quand une photo d'entête fait disparaître le blanc par défaut.
